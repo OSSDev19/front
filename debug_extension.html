@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>확장 프로그램 디버그</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-area { 
+            border: 2px dashed #ccc; 
+            padding: 20px; 
+            margin: 20px 0;
+            background: #f9f9f9;
+        }
+        .log { 
+            background: #000; 
+            color: #0f0; 
+            padding: 10px; 
+            font-family: monospace; 
+            height: 200px; 
+            overflow-y: scroll;
+        }
+        button { 
+            background: #667eea; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 AI 의료정보 검증 - 확장 프로그램 테스트</h1>
+    
+    <div class="test-area">
+        <h3>📋 드래그 테스트 영역</h3>
+        <p>RSV는 감염자의 호흡기 분비물이나 오염된 물건을 통해 전파되며, 유행기에는 환자 1명이 평균 3명을 감염시킬 정도로 전염력이 높다.</p>
+        
+        <p>코로나19는 바이러스에 의한 감염병으로, 발열, 기침, 호흡곤란 등의 증상이 나타날 수 있습니다.</p>
+        
+        <p>독감 예방접종은 매년 받는 것이 권장되며, 특히 65세 이상 고령자와 만성질환자에게 중요합니다.</p>
+    </div>
+    
+    <div>
+        <h3>🛠️ 테스트 도구</h3>
+        <button onclick="testSelection()">선택된 텍스트 확인</button>
+        <button onclick="testStorage()">스토리지 확인</button>
+        <button onclick="clearLogs()">로그 지우기</button>
+        <button onclick="reloadExtension()">확장프로그램 새로고침 안내</button>
+    </div>
+    
+    <div class="log" id="log"></div>
+
+    <script>
+        const log = document.getElementById('log');
+        
+        function addLog(message) {
+            const time = new Date().toLocaleTimeString();
+            log.innerHTML += `[${time}] ${message}\n`;
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        function testSelection() {
+            const selection = window.getSelection();
+            const selectedText = selection.toString().trim();
+            addLog(`선택된 텍스트: "${selectedText}"`);
+            addLog(`선택 길이: ${selectedText.length}`);
+        }
+        
+        function testStorage() {
+            if (chrome && chrome.storage) {
+                chrome.storage.local.get(['selectedText'], function(result) {
+                    addLog(`스토리지 내용: "${result.selectedText || '없음'}"`);
+                });
+            } else {
+                addLog('Chrome 스토리지 API를 사용할 수 없습니다');
+            }
+        }
+        
+        function clearLogs() {
+            log.innerHTML = '';
+        }
+        
+        function reloadExtension() {
+            addLog('확장프로그램 새로고침 방법:');
+            addLog('1. chrome://extensions/ 접속');
+            addLog('2. "AI 기반 의료·약품 정보 검증" 찾기');
+            addLog('3. 새로고침 버튼 (🔄) 클릭');
+            addLog('4. 이 페이지 새로고침');
+        }
+        
+        // 페이지 로드 시 초기 로그
+        document.addEventListener('DOMContentLoaded', function() {
+            addLog('🚀 디버그 페이지 로드됨');
+            addLog('📝 위의 텍스트를 드래그해보세요');
+            addLog('🔍 검증 버튼이 나타나는지 확인하세요');
+        });
+        
+        // 텍스트 선택 이벤트 모니터링
+        document.addEventListener('mouseup', function() {
+            setTimeout(() => {
+                const selection = window.getSelection();
+                const selectedText = selection.toString().trim();
+                if (selectedText.length > 0) {
+                    addLog(`✅ 텍스트 선택 감지: "${selectedText.substring(0, 50)}..."`);
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

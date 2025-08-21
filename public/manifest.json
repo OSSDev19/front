@@ -1,9 +1,14 @@
 {
     "manifest_version": 3,
     "name": "AI 기반 의료·약품 정보 검증",
-    "version": "1.0",
+    "version": "2.0",
     "description": "드래그한 텍스트의 의료 및 약품 정보를 검증합니다.",
-    "permissions": ["activeTab", "scripting"],
+    "permissions": ["storage"],
+    "host_permissions": [
+        "http://localhost:8000/*",
+        "http://*/*",
+        "https://*/*"
+    ],
     "action": {
         "default_popup": "index.html",
         "default_icon": {
@@ -17,12 +22,17 @@
             "matches": ["<all_urls>"],
             "js": ["unlocker.js"],
             "run_at": "document_start",
-            "world": "MAIN",
             "all_frames": true
         },
         {
             "matches": ["<all_urls>"],
-            "js": ["content.js"],
+            "js": [
+                "config.js",
+                "modules/popupManager.js",
+                "modules/verificationAPI.js", 
+                "modules/resultManager.js",
+                "content.js"
+            ],
             "css": ["popup.css"],
             "run_at": "document_end",
             "all_frames": true
